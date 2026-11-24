@@ -40,6 +40,10 @@ export default function CanvasBar({ mode, layer, measuring, measureCount, issues
         <button className={`pill ${measuring ? 'on' : ''}`} title="두 점 사이의 거리 재기" onClick={onMeasure}>
           <Icon name="ruler" size={15} /> 줄자 <kbd>M</kbd>
         </button>
+        {/* 걷기: 평면도 화면에서도 보이게 줄자 옆에 둔다 (누르면 3D로 바뀌며 시작) */}
+        <button className="pill walk-pill" title="사람 눈높이로 집 안을 걸어 다니기 (1인칭·3인칭)" onClick={onWalk}>
+          <Icon name="walk" size={15} /> 걷기
+        </button>
         {measureCount > 0 && (
           <button className="pill" title="잰 줄자를 모두 지우기 (Ctrl+Z로 되돌릴 수 있어요)" onClick={onClearMeasures}>
             <Icon name="close" size={13} /> 줄자 {measureCount}개 지우기
@@ -56,15 +60,14 @@ export default function CanvasBar({ mode, layer, measuring, measureCount, issues
       </div>
       {mode !== '2d' && (
         <div className="pill-group" role="group" aria-label="시점">
-          <span className="pill-label">시점</span>
+          <span className="pill-label" title="W A S D로 시점을 앞·뒤·옆으로 옮겨요 (Shift: 빠르게)">
+            시점 <kbd>WASD</kbd>
+          </span>
           {VIEWS.map((v) => (
             <button key={v.id} className="pill" title={v.title} onClick={() => onView(v.id)}>
               {v.name}
             </button>
           ))}
-          <button className="pill walk-pill" title="사람 눈높이로 집 안을 걸어 다니기" onClick={onWalk}>
-            <Icon name="walk" size={15} /> 걷기
-          </button>
         </div>
       )}
       <div className="pill-group" role="group" aria-label="보기">

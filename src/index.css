@@ -1445,7 +1445,6 @@ kbd {
 }
 
 .walk-pill {
-  margin-left: 4px;
   background: var(--accent);
   color: #fff;
   font-weight: 600;
