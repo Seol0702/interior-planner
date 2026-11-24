@@ -18,6 +18,7 @@ import Compass from './Compass'
 import WalkControls, { type WalkAction, type WalkView } from './WalkControls'
 import Surroundings, { type Ground } from './Surroundings'
 import Measure3D from './Measure3D'
+import KeyPan from './KeyPan'
 import BoxSelect3D, { type BoxCandidate } from './BoxSelect3D'
 import type { MeasureState, P3 } from '../measure'
 import { buildObstacles } from '../walk'
@@ -258,6 +259,7 @@ export default function Scene3D(props: Props) {
         />
       )}
       {interactive && <BoxSelect3D candidates={candidates} picked={pickedIds} rectRef={boxRect} onBoxSelect={props.onBoxSelect} />}
+      {!walking && <KeyPan />}
       <CameraRig request={viewRequest} rooms={project.rooms} />
     </Canvas>
 
