@@ -77,6 +77,79 @@ const poseBuilder = (id: (typeof POSE_IDS)[number]): Builder => (_W, _D, H) =>
 const builders: Record<ShapeId, Builder> = {
   ...(Object.fromEntries(POSE_IDS.map((id) => [id, poseBuilder(id)])) as Record<(typeof POSE_IDS)[number], Builder>),
 
+  // 슬라이딩 수납 침대: 흰 통 받침 + 한쪽 옆면에 열린 칸·미닫이문 2짝 + 서랍 달린 헤드 + 매트리스·베개
+  storageBed: (W, D, H) => {
+    const bh = 420 // 받침(수납) 높이
+    const hd = 250 // 헤드 깊이
+    const mt = 200 // 매트리스 두께
+    const bedD = D - hd // 받침 길이
+    const bz = -D / 2 + hd + bedD / 2 // 받침 가운데
+    const side = W / 2 // 미닫이문이 달린 옆면 (+x 쪽)
+    const open = bedD * 0.26 // 발 쪽 열린 칸 길이
+    const doorL = (bedD - open - 180) / 2 // 미닫이문 한 짝 길이
+    const z0 = D / 2 - 90 - open // 열린 칸이 끝나는 곳
+    const parts: Part[] = [
+      box('main', 0, bh / 2, bz, W, bh, bedD), // 받침
+      box('dark', side + 1, bh / 2 + 10, D / 2 - 90 - open / 2, 4, bh - 70, open - 20), // 열린 칸 (안쪽 그림자)
+      box('white', side - 110, 150, D / 2 - 90 - open / 2, 230, 250, open * 0.62), // 열린 칸 속 바구니 (옆면으로 살짝 보임)
+      ...[0, 1].map((i) => box('accent', side + 2, bh / 2 + 5, z0 - doorL * (i + 0.5) - 5 * i, 6, bh - 70, doorL - 10)), // 미닫이문 2짝
+      ...[0, 1].map((i) => box('dark', side + 6, bh / 2 + 5, z0 - doorL * (i + 0.5) + doorL * 0.4 * (i === 0 ? 1 : -1), 6, 120, 16)), // 문 손잡이 홈
+      box('main', 0, H / 2, -D / 2 + hd / 2, W, H, hd), // 헤드 (수납장)
+      ...[-1, 1].map((s) => box('accent', (s * W) / 4, H - 140, -D / 2 + hd + 2, W / 2 - 50, 160, 6)), // 헤드 서랍 2개
+      box('white', 0, bh + mt / 2, bz + 10, W - 40, mt, bedD - 40), // 매트리스
+      box('white', 0, bh + mt + 50, -D / 2 + hd + 260, Math.min(600, W - 200), 100, 380), // 베개
+    ]
+    return parts
+  },
+
+  // 천장까지 버티는 가벽 패널 (무타공): 매끈한 판 + 테두리 + 아래 높이 조절 발 + 위 버팀 캡
+  tensionPanel: (W, D, H) => [
+    box('main', 0, H / 2, 0, W, H - 80, D), // 판
+    ...[-1, 1].map((s) => box('accent', s * (W / 2 - 8), H / 2, 0, 16, H - 80, D + 4)), // 옆 테두리
+    ...[-1, 1].flatMap((s) => [
+      cyl('metal', s * (W / 2 - 60), 20, 0, 30, 40), // 발
+      box('accent', s * (W / 2 - 60), H - 20, 0, 70, 40, D), // 천장 버팀 캡
+    ]),
+  ],
+
+  // 가벽 패널 (타공): 위와 같고 판에 작은 구멍이 줄지어 뚫려 있다
+  tensionPanelHoles: (W, D, H) => {
+    const parts: Part[] = [
+      box('main', 0, H / 2, 0, W, H - 80, D),
+      ...[-1, 1].map((s) => box('accent', s * (W / 2 - 8), H / 2, 0, 16, H - 80, D + 4)),
+      ...[-1, 1].flatMap((s) => [cyl('metal', s * (W / 2 - 60), 20, 0, 30, 40), box('accent', s * (W / 2 - 60), H - 20, 0, 70, 40, D)]),
+    ]
+    const gap = 60 // 구멍 간격
+    const cols = Math.max(1, Math.floor((W - 80) / gap))
+    const rows = Math.max(1, Math.floor((H - 300) / gap))
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        parts.push(box('dark', -((cols - 1) * gap) / 2 + c * gap, 150 + r * gap, D / 2 + 1, 14, 14, 3)) // 구멍 (앞면)
+      }
+    }
+    return parts
+  },
+
+  // 매직 파티션: 천장까지 버티는 기둥 2개 + 그 사이 철망 2칸 + 선반 2개
+  meshPartition: (W, D, H) => {
+    const pole = 32
+    const px = W / 2 - pole / 2
+    const inner = W - pole * 2 - 20 // 철망 폭
+    const panels = [
+      [H * 0.5, H * 0.86], // 위 철망 (아래 높이, 위 높이)
+      [H * 0.16, H * 0.5 - 20], // 아래 철망
+    ]
+    const parts: Part[] = [...[-1, 1].map((s) => cyl('main', s * px, H / 2, 0, pole, H))] // 기둥
+    const gap = 50 // 철망 칸 크기
+    for (const [lo, hi] of panels) {
+      for (let x = -inner / 2; x <= inner / 2 + 1; x += gap) parts.push(box('white', x, (lo + hi) / 2, 0, 5, hi - lo, 5)) // 세로 철사
+      for (let y = lo; y <= hi + 1; y += gap) parts.push(box('white', 0, y, 0, inner, 5, 5)) // 가로 철사
+    }
+    parts.push(box('white', 0, H * 0.62, D / 2 - 90, inner * 0.55, 15, 180)) // 위 작은 선반
+    parts.push(box('white', 0, H * 0.3, D / 2 - 110, inner, 15, 220)) // 아래 선반
+    return parts
+  },
+
   // 천장 형광등: 천장에 붙는 판 + 형광관(폭에 따라 1~2개) + 양 끝 소켓 (부품 좌표 0~H, 그릴 때 천장 높이에 맞춰 올림)
   fluorescent: (W, D, H) => {
     const tubes = D >= 220 ? [-D * 0.22, D * 0.22] : [0]

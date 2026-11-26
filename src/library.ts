@@ -125,6 +125,7 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   // ── 침실 ──
   item('bed-queen-white', '화이트 퀸 침대', '침실', 'bed', 1600, 2100, 900, '#f1efe9', '#c9d3dc'),
   item('bed-queen-low', '저상형 퀸 침대', '침실', 'bed', 1600, 2100, 550, '#d6c4a8', '#e5ded2'),
+  item('bed-jaja-sliding', '슬라이딩 수납 침대 (헤드형, SS)', '침실', 'storageBed', 1160, 2270, 880, '#f3f1ec', '#e3d3b8'),
   item('bed-ss-storage', '수납형 슈퍼싱글 침대', '침실', 'bed', 1100, 2100, 950, '#ece7df', '#a9b5c6'),
   item('bunk-bed', '2층 침대', '침실', 'bunkBed', 1100, 2100, 1650, '#c9a67a', '#9db0a1'),
   item('mattress-queen', '퀸 매트리스', '침실', 'mattress', 1500, 2000, 250, '#f5f3ee', '#e5e7eb'),
@@ -248,6 +249,11 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   item('cat-tower-small', '소형 캣타워', '반려동물', 'catTower', 450, 400, 900, '#f1ede6', '#c9b79f'),
   item('pet-bed', '강아지 방석', '반려동물', 'beanbag', 700, 550, 200, '#b39b82', '#e6dccb'),
   item('pet-house', '반려동물 하우스', '반려동물', 'petHouse', 600, 500, 550, '#e8dfd2', '#b5654a'),
+
+  // ── 가벽·파티션 (천장까지 버티는 형태: 높이를 천장 높이에 맞춰 쓰세요) ──
+  item('partition-wall-plain', '가벽 파티션 (무타공)', '가벽·파티션', 'tensionPanel', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
+  item('partition-wall-holes', '가벽 파티션 (타공)', '가벽·파티션', 'tensionPanelHoles', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
+  item('partition-mesh', '매직 파티션 (철망·선반)', '가벽·파티션', 'meshPartition', 640, 260, 2380, '#f5f5f3', '#f5f5f3'),
 
   // ── 소품: 사람 모형 (자세별, 키 약 170cm 기준 크기) ──
   ...POSE_IDS.map((id) => {
