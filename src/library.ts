@@ -70,6 +70,8 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   item('fridge-small', '일반 냉장고', '주방', 'fridge', 600, 650, 1700, '#eceef0', '#f6f7f8'),
   item('fridge-2door-small', '소형 2도어 냉장고 (냉동·냉장)', '주방', 'fridgeTopFreezer', 480, 550, 1250, '#eceef0', '#f6f7f8'),
   item('microwave', '전자레인지', '주방', 'microwave', 480, 360, 280, '#e8e8e6', '#cfd2d6', { base: 850, onTop: true }),
+  item('microwave-black', '전자레인지 (블랙)', '주방', 'microwave', 460, 350, 270, '#2a2b2e', '#3a3c40', { base: 850, onTop: true }),
+  item('microwave-oven', '광파오븐 (대형 전자레인지)', '주방', 'microwave', 520, 450, 330, '#d9dbde', '#bfc3c8', { base: 850, onTop: true }),
 
   // ── 가전 ──
   item('washer', '세탁기', '가전', 'washer', 600, 650, 850, '#eceef0', '#cfd4da'),
