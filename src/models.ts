@@ -109,6 +109,61 @@ type Builder = (W: number, D: number, H: number) => Part[]
 const poseBuilder = (id: (typeof POSE_IDS)[number]): Builder => (_W, _D, H) =>
   poseLimbs(id, H).map((l) => turned(blob('main', l.c[0], l.c[1], l.c[2], l.size[0], l.size[1], l.size[2]), l.rot))
 
+/**
+ * 템바보드(세로 골이 진 판): 문 앞면에 반쯤 묻힌 가는 원기둥을 촘촘히 세운다.
+ * x0~x1 폭, 바닥 y0부터 높이 h, 앞면 z
+ */
+function flutes(x0: number, x1: number, y0: number, h: number, z: number, tone: Tone = 'main', pitch = 30): Part[] {
+  const n = Math.max(1, Math.floor((x1 - x0) / pitch))
+  const step = (x1 - x0) / n
+  return Array.from({ length: n }, (_, i) => cyl(tone, x0 + step * (i + 0.5), y0 + h / 2, z, step * 0.9, h - 6, 'y'))
+}
+
+/**
+ * 템바보드 수납장 몸통: 옆판·윗판·뒤판·받침 + (높이 1100 이상이면) 맨 위 뚫린 칸.
+ * 문이 들어갈 자리(아래·위 높이)를 돌려준다.
+ */
+function tamboBody(W: number, D: number, H: number) {
+  const t = 18
+  const plinth = 20 // 바닥 받침 높이
+  const cubby = H >= 1100 ? 165 : 0 // 1200 높이는 맨 위가 뚫린 칸
+  const parts: Part[] = [
+    box('main', 0, H - t / 2, 0, W, t, D), // 윗판
+    box('main', -W / 2 + t / 2, H / 2, 0, t, H, D), // 옆판
+    box('main', W / 2 - t / 2, H / 2, 0, t, H, D),
+    box('main', 0, H / 2, -D / 2 + 5, W, H, 10), // 뒤판
+    box('main', 0, plinth + t / 2, 0, W - 2 * t, t, D), // 바닥판
+    box('dark', 0, plinth / 2, -10, W - 40, plinth, D - 40), // 받침 (안쪽으로 들어감)
+  ]
+  if (cubby) parts.push(box('main', 0, H - t - cubby - t / 2, 0, W - 2 * t, t, D)) // 뚫린 칸 바닥
+  return { parts, t, bottom: plinth + t, top: H - t - (cubby ? cubby + t : 0) }
+}
+
+/** 틈새수납장 본체: 칸 수는 높이로 정한다 (655 = 2칸, 1020·1205 = 3칸, 1340 = 4칸) */
+function slimShoe(W: number, D: number, H: number, fluted: boolean): Part[] {
+  const t = 15
+  const n = H < 800 ? 2 : H < 1280 ? 3 : 4
+  const parts: Part[] = [
+    box('main', 0, H / 2, -8, W - 4, H - 4, D - 20), // 몸통
+    box('main', 0, H - 9, 0, W + 8, 18, D + 6), // 윗판 (살짝 튀어나옴)
+  ]
+  // 앞 테두리 (블랙엣지·화이트엣지·우드엣지 = 포인트 색)
+  const edge: Tone = fluted ? 'main' : 'accent'
+  parts.push(box(edge, -W / 2 + t / 2, (H - 18) / 2, D / 2 - 8, t, H - 18, 4))
+  parts.push(box(edge, W / 2 - t / 2, (H - 18) / 2, D / 2 - 8, t, H - 18, 4))
+  parts.push(box(edge, 0, t / 2, D / 2 - 8, W, t, 4))
+  const dh = (H - 18 - t) / n
+  for (let i = 0; i < n; i++) {
+    const y0 = t + dh * i
+    const z = D / 2 - 6
+    parts.push(box('main', 0, y0 + dh / 2, z - 6, W - 2 * t - 4, dh - 8, 14)) // 젖혀 여는 문
+    if (fluted) parts.push(...flutes(-W / 2 + t + 2, W / 2 - t - 2, y0 + 4, dh - 8, z, 'main', 26))
+    else parts.push(box(edge, 0, y0 + dh, D / 2 - 8, W, 6, 4)) // 칸 사이 테두리
+    parts.push(cyl('dark', 0, y0 + dh - 28, z + 4, 22, 6, 'z')) // 위쪽 손가락 구멍
+  }
+  return parts
+}
+
 const builders: Record<ShapeId, Builder> = {
   ...(Object.fromEntries(POSE_IDS.map((id) => [id, poseBuilder(id)])) as Record<(typeof POSE_IDS)[number], Builder>),
 
@@ -696,6 +751,78 @@ const builders: Record<ShapeId, Builder> = {
       box('metal', 0, ph - 10, pd / 2 - 30, inner, 20, 30), // 유리 받침대 (앞)
       box('metal', 0, ph - 10, -pd / 2 + 30, inner, 20, 30), // 유리 받침대 (뒤)
     ]
+  },
+
+  // 템바보드 수납장 (미닫이): 골 진 문 2짝(폭 1000 이상은 3짝)이 앞뒤 두 줄 레일에서 겹쳐 미끄러진다
+  tamboSliding: (W, D, H) => {
+    const { parts, t, bottom, top } = tamboBody(W, D, H)
+    const n = W >= 1000 ? 3 : 2
+    const inner = W - 2 * t
+    const dw = inner / n + (n === 2 ? 20 : 14) // 문끼리 살짝 겹친다
+    const dh = top - bottom - 6
+    for (let i = 0; i < n; i++) {
+      const x = -inner / 2 + (inner / n) * (i + 0.5)
+      const z = D / 2 - (i % 2 === 0 ? 12 : 34) // 바깥 레일 / 안쪽 레일
+      parts.push(box('main', x, bottom + 3 + dh / 2, z - 8, dw, dh, 16))
+      parts.push(...flutes(x - dw / 2, x + dw / 2, bottom + 3, dh, z, 'main'))
+    }
+    return parts
+  },
+
+  // 템바보드 수납장 (여닫이): 골 진 문이 경첩으로 열린다. 문 위쪽 모서리에 손가락 구멍
+  tamboHinged: (W, D, H) => {
+    const { parts, t, bottom, top } = tamboBody(W, D, H)
+    const n = W >= 500 ? 2 : 1
+    const inner = W - 2 * t
+    const dw = inner / n - 3
+    const dh = top - bottom - 6
+    for (let i = 0; i < n; i++) {
+      const x = -inner / 2 + (inner / n) * (i + 0.5)
+      parts.push(box('main', x, bottom + 3 + dh / 2, D / 2 - 10, dw, dh, 16))
+      parts.push(...flutes(x - dw / 2, x + dw / 2, bottom + 3, dh, D / 2 - 2, 'main'))
+      const hx = n === 1 ? x - dw / 2 + 30 : x + (i === 0 ? dw / 2 - 30 : -dw / 2 + 30) // 가운데 쪽 위 모서리
+      parts.push(cyl('dark', hx, top - 30, D / 2 + 6, 24, 8, 'z'))
+    }
+    return parts
+  },
+
+  // 폭 좁은 틈새수납장 (깊이 16cm): 칸마다 앞으로 젖혀 여는 문. 테두리(포인트 색) 블랙·화이트·우드
+  slimShoe: (W, D, H) => slimShoe(W, D, H, false),
+  slimShoeFluted: (W, D, H) => slimShoe(W, D, H, true),
+
+  // 페블 분리수거함: 둥근 앞뚜껑 통 3개를 받침대 위에 쌓는다 (뒤쪽은 아래로 갈수록 살짝 튀어나온 쐐기 모양)
+  pebbleBin: (W, D, H) => {
+    const foot = 70 // 받침대 높이
+    const n = Math.max(1, Math.round((H - foot) / 290))
+    const bh = (H - foot) / n
+    const parts: Part[] = [
+      box('main', 0, 8, -10, W * 0.86, 16, D * 0.9), // 바닥 받침판
+      turned(box('main', 0, foot / 2 + 4, D / 2 - 70, W * 0.8, foot, 16), [-0.35, 0, 0]), // 앞쪽 비스듬한 받침
+      box('main', 0, foot - 6, 0, W * 0.92, 12, D * 0.7),
+    ]
+    for (let i = 0; i < n; i++) {
+      const y0 = foot + bh * i
+      const y = y0 + bh / 2
+      const front = D / 2 - 45
+      parts.push(box('main', 0, y, -25, W - 6, bh - 12, D - 120)) // 통 몸통
+      // 앞뚜껑: 납작한 판의 앞쪽 모서리 네 곳을 둥글린다 (앞면 zf)
+      const lh = bh - 14
+      const r = 40 // 모서리 둥글기
+      const L = 70 // 뚜껑 두께
+      const zf = front + 15
+      const ly = y + 4
+      parts.push(box('main', 0, ly, zf - L / 2, W - r, lh - r, L))
+      parts.push(box('main', 0, ly, zf - L / 2 - r / 4, W, lh - r, L - r / 2))
+      parts.push(box('main', 0, ly, zf - L / 2 - r / 4, W - r, lh, L - r / 2))
+      for (const sy of [-1, 1]) parts.push(cyl('main', 0, ly + sy * (lh / 2 - r / 2), zf - r / 2, r, W - r, 'x'))
+      for (const sx of [-1, 1]) parts.push(cyl('main', sx * (W / 2 - r / 2), ly, zf - r / 2, r, lh - r, 'y'))
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) parts.push(ball('main', sx * (W / 2 - r / 2), ly + sy * (lh / 2 - r / 2), zf - r / 2, r))
+      parts.push(turned(box('main', 0, y0 + bh * 0.3, -D / 2 + 55, W - 20, bh * 0.55, 60), [0.35, 0, 0])) // 뒤쪽 쐐기
+      parts.push(box('dark', 0, y + bh * 0.33, zf + 1, W * 0.3, 5, 4)) // 손잡이 홈 두 줄
+      parts.push(box('dark', 0, y + bh * 0.28, zf + 1, W * 0.18, 5, 4))
+      parts.push(box('dark', 0, y0 + 4, front - 20, W - 10, 6, 70)) // 통 사이 틈
+    }
+    return parts
   },
 
   wardrobe: (W, D, H) => {

@@ -258,6 +258,31 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   item('curtain-gray-closed', '그레이 암막 커튼 (닫힘)', '커튼', 'curtainClosed', 2000, 120, 2300, '#9c9993', '#9c9993'),
   item('curtain-sheer', '쉬폰 속커튼 (비치는 커튼)', '커튼', 'curtainSheer', 2000, 100, 2300, '#e9e6df', '#f6f4ee'),
 
+  // ── 실제 상품 크기 그대로 (오늘의집 판매 제품 참고) ──
+  // 템바보드 수납장: 폭 × 깊이 × 높이 (깊이 300/400 중 400 기준), 1200 높이는 맨 위가 뚫린 칸
+  item('tambo-sliding-600-800', '템바보드 수납장 미닫이 (600×400×800)', '수납', 'tamboSliding', 600, 400, 800, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-600-1200', '템바보드 수납장 미닫이 (600×400×1200)', '수납', 'tamboSliding', 600, 400, 1200, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-800-1000', '템바보드 수납장 미닫이 (800×400×1000)', '수납', 'tamboSliding', 800, 400, 1000, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-800-1200', '템바보드 수납장 미닫이 (800×400×1200)', '수납', 'tamboSliding', 800, 400, 1200, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-1180-800', '템바보드 수납장 미닫이 멀티 (1180×400×800)', '수납', 'tamboSliding', 1180, 400, 800, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-1180-1000', '템바보드 수납장 미닫이 멀티 (1180×400×1000)', '수납', 'tamboSliding', 1180, 400, 1000, '#eeebe4', '#eeebe4'),
+  item('tambo-sliding-1180-800-gray', '템바보드 수납장 미닫이 멀티 그레이 (1180×400×800)', '수납', 'tamboSliding', 1180, 400, 800, '#b9b8b3', '#b9b8b3'),
+  item('tambo-hinged-300-800', '템바보드 수납장 여닫이 (300×300×800)', '수납', 'tamboHinged', 300, 300, 800, '#eeebe4', '#eeebe4'),
+  item('tambo-hinged-600-1000', '템바보드 수납장 여닫이 (600×400×1000)', '수납', 'tamboHinged', 600, 400, 1000, '#eeebe4', '#eeebe4'),
+  // 폭 좁은 틈새수납장 (깊이 16cm, 칸마다 앞으로 젖혀 여는 문): 2단 655, 3단 1020, 3단 광폭 1205, 4단 1340
+  item('slim-shoe-tambo-500-3', '틈새수납장 템바보드 (W500 3단)', '수납', 'slimShoeFluted', 500, 160, 1020, '#f1efea', '#f1efea'),
+  item('slim-shoe-tambo-650-4', '틈새수납장 템바보드 (W650 4단)', '수납', 'slimShoeFluted', 650, 160, 1340, '#f1efea', '#f1efea'),
+  item('slim-shoe-black-500-2', '틈새수납장 블랙엣지 (W500 2단)', '수납', 'slimShoe', 500, 160, 655, '#f3f2ef', '#1e1e1f'),
+  item('slim-shoe-black-500-3', '틈새수납장 블랙엣지 (W500 3단)', '수납', 'slimShoe', 500, 160, 1020, '#f3f2ef', '#1e1e1f'),
+  item('slim-shoe-black-650-4', '틈새수납장 블랙엣지 (W650 4단)', '수납', 'slimShoe', 650, 160, 1340, '#f3f2ef', '#1e1e1f'),
+  item('slim-shoe-white-500-3', '틈새수납장 화이트엣지 (W500 3단)', '수납', 'slimShoe', 500, 160, 1020, '#f3f2ef', '#f3f2ef'),
+  item('slim-shoe-white-650-3w', '틈새수납장 화이트엣지 (W650 3단 광폭)', '수납', 'slimShoe', 650, 160, 1205, '#f3f2ef', '#f3f2ef'),
+  item('slim-shoe-wood-500-3', '틈새수납장 우드엣지 (W500 3단)', '수납', 'slimShoe', 500, 160, 1020, '#f3f2ef', '#b98d5f'),
+  // 페블 분리수거함 3단: 290 × 370 × 940
+  item('pebble-bin-cream', '페블 분리수거함 3단 (크림화이트)', '수납', 'pebbleBin', 290, 370, 940, '#f2f0ea', '#f2f0ea'),
+  item('pebble-bin-gray', '페블 분리수거함 3단 (라이트그레이)', '수납', 'pebbleBin', 290, 370, 940, '#c8c8c5', '#c8c8c5'),
+  item('pebble-bin-butter', '페블 분리수거함 3단 (버터크림)', '수납', 'pebbleBin', 290, 370, 940, '#e2cf9c', '#e2cf9c'),
+
   // ── 러그·매트: 그림이 들어간 터프팅 러그 (발매트 크기. 크기는 고른 뒤 바꿀 수 있어요) ──
   item('rug-art-inblue', '터프팅 러그 (인블루)', '러그·매트', 'rug', 800, 500, 15, '#8db1d8', '#5a3826', { art: 'inBlue' }),
   item('rug-art-deepcarrot', '터프팅 러그 (딥캐롯)', '러그·매트', 'rug', 800, 500, 15, '#d8743a', '#1d3a72', { art: 'deepCarrot' }),
