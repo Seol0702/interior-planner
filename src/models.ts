@@ -64,6 +64,41 @@ const starBase = (n: number, reach: number, start: number): Part[] =>
     ]
   }).flat()
 
+/**
+ * 커튼 한 벌: 봉 + 주름진 천.
+ * closed = 폭 전체를 가림, open = 양옆으로 걷어서 모아 둠
+ */
+function curtain(W: number, D: number, H: number, state: 'closed' | 'open', tone: Tone): Part[] {
+  const rodY = H - 40 // 커튼 봉 높이
+  const drop = rodY - 20 // 천 길이 (바닥에서 살짝 뜬다)
+  const parts: Part[] = [
+    cyl('metal', 0, rodY, 0, 25, W + 120, 'x'), // 봉
+    ball('metal', -(W / 2 + 70), rodY, 0, 45), // 봉 끝 장식
+    ball('metal', W / 2 + 70, rodY, 0, 45),
+  ]
+  const pleat = 90 // 주름 하나의 폭
+  const fabric = (from: number, to: number, fold: number) => {
+    const n = Math.max(2, Math.round((to - from) / (pleat * fold)))
+    const step = (to - from) / n
+    for (let i = 0; i < n; i++) {
+      const x = from + step * (i + 0.5)
+      const z = (i % 2 === 0 ? 1 : -1) * Math.min(D * 0.2, 25) // 앞뒤로 엇갈려 물결처럼
+      parts.push(cyl(tone, x, 20 + drop / 2, z, Math.max(step * 1.25, 40), drop))
+    }
+  }
+  if (state === 'closed') {
+    // 가운데에서 살짝 겹치는 두 장
+    fabric(-W / 2, 10, 1)
+    fabric(-10, W / 2, 1)
+  } else {
+    // 양옆으로 걷어서 촘촘히 모은 두 묶음
+    const bundle = Math.max(200, W * 0.16)
+    fabric(-W / 2, -W / 2 + bundle, 0.45)
+    fabric(W / 2 - bundle, W / 2, 0.45)
+  }
+  return parts
+}
+
 /** 네 귀퉁이 다리 */
 const legs = (tone: Tone, lx: number, lz: number, h: number, t: number): Part[] =>
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => box(tone, sx * lx, h / 2, sz * lz, t, h, t))
@@ -149,6 +184,11 @@ const builders: Record<ShapeId, Builder> = {
     parts.push(box('white', 0, H * 0.3, D / 2 - 110, inner, 15, 220)) // 아래 선반
     return parts
   },
+
+  // 커튼: 위쪽 커튼 봉 + 물결 주름(세로 원기둥을 앞뒤로 엇갈려 늘어놓음)
+  curtainClosed: (W, D, H) => curtain(W, D, H, 'closed', 'main'),
+  curtainOpen: (W, D, H) => curtain(W, D, H, 'open', 'main'),
+  curtainSheer: (W, D, H) => curtain(W, D, H, 'closed', 'glass'), // 비치는 속커튼 (포인트 색, 반투명)
 
   // 천장 형광등: 천장에 붙는 판 + 형광관(폭에 따라 1~2개) + 양 끝 소켓 (부품 좌표 0~H, 그릴 때 천장 높이에 맞춰 올림)
   fluorescent: (W, D, H) => {

@@ -250,6 +250,12 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   item('pet-bed', '강아지 방석', '반려동물', 'beanbag', 700, 550, 200, '#b39b82', '#e6dccb'),
   item('pet-house', '반려동물 하우스', '반려동물', 'petHouse', 600, 500, 550, '#e8dfd2', '#b5654a'),
 
+  // ── 커튼 (창문 앞에 두세요. 바닥에서 천장 가까이까지) ──
+  item('curtain-blackout-closed', '암막 커튼 (닫힘)', '커튼', 'curtainClosed', 2000, 120, 2300, '#d8cbb8', '#d8cbb8'),
+  item('curtain-blackout-open', '암막 커튼 (양쪽으로 걷음)', '커튼', 'curtainOpen', 2000, 160, 2300, '#d8cbb8', '#d8cbb8'),
+  item('curtain-gray-closed', '그레이 암막 커튼 (닫힘)', '커튼', 'curtainClosed', 2000, 120, 2300, '#9c9993', '#9c9993'),
+  item('curtain-sheer', '쉬폰 속커튼 (비치는 커튼)', '커튼', 'curtainSheer', 2000, 100, 2300, '#e9e6df', '#f6f4ee'),
+
   // ── 가벽·파티션 (천장까지 버티는 형태: 높이를 천장 높이에 맞춰 쓰세요) ──
   item('partition-wall-plain', '가벽 파티션 (무타공)', '가벽·파티션', 'tensionPanel', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
   item('partition-wall-holes', '가벽 파티션 (타공)', '가벽·파티션', 'tensionPanelHoles', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
@@ -267,7 +273,7 @@ export const LIBRARY: FurnitureLibraryItem[] = [
 
 /** 다른 가구와 겹쳐도 되는 물건인가 (러그, 천장등, 멀티탭) */
 export const isPassable = (i: FurnitureLibraryItem) =>
-  i.shape === 'rug' || i.mount === 'ceiling' || i.shape === 'powerStrip' || i.shape === 'puck'
+  i.shape === 'rug' || i.mount === 'ceiling' || i.shape === 'powerStrip' || i.shape === 'puck' || i.shape.startsWith('curtain') // 커튼은 천이라 부딪히지 않는다
 
 /** 가구 바닥이 놓이는 높이 (mm): 천장 물건은 천장에서 매달고, 책상 위 물건은 띄운다 */
 export const bottomOf = (i: FurnitureLibraryItem, wallHeight: number) => (i.mount === 'ceiling' ? wallHeight - i.height : (i.base ?? 0))
