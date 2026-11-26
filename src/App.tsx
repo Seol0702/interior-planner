@@ -21,7 +21,8 @@ import SitePanel from './components/SitePanel'
 import { useSurroundings } from './useSurroundings'
 import { DEFAULT_BODY_HEIGHT, bodySize } from './walk'
 import { distance, type MeasureState, type P3 } from './measure'
-import { limitMove, rectOf, solidsOf, surfaceUnder } from './collide'
+import { limitMove, rectOf, solidsOf, surfaceUnder, wallSolids } from './collide'
+import { wallRects } from './walk'
 
 const ISSUES_KEY = 'interior-planner:show-issues'
 import Plan2D from './components/Plan2D'
@@ -509,10 +510,12 @@ export default function App() {
       return
     }
     let placed = placeInPlan(target, item, p.rooms)
-    if (!item.onTop) {
-      // 다른 가구를 통과하지 못하게: 막히면 딱 닿는 자리에서 멈춘다
+    {
+      // 벽(문 자리 빼고)과 다른 가구를 통과하지 못하게: 막히면 딱 닿는 자리에서 멈춘다
+      // (책상 위 물건은 가구 위로 올라앉으므로 벽에만 막힌다)
+      const walls = wallSolids(wallRects(p, pieces), p.wallHeight)
       const lo = bottomOf(item, p.wallHeight)
-      const lm = limitMove(item, rectOf(f, item), lo, lo + item.height, placed.x - f.x, placed.y - f.y, solidsOf(p, [id]))
+      const lm = limitMove(item, rectOf(f, item), lo, lo + item.height, placed.x - f.x, placed.y - f.y, item.onTop ? walls : [...walls, ...solidsOf(p, [id])])
       placed = placeInPlan({ ...f, x: f.x + lm.dx, y: f.y + lm.dy }, item, p.rooms)
     }
     placed = seat(placed, p) // 책상 위 물건은 밑에 있는 가구 윗면으로
@@ -541,16 +544,17 @@ export default function App() {
     const limit = (want: number, got: number) => (want === 0 || Math.sign(got) !== Math.sign(want) ? 0 : Math.abs(got) < Math.abs(want) ? got : want)
     let ex = dx
     let ey = dy
-    const solids = solidsOf(p, ids) // 무리 밖의 가구들
+    const walls = wallSolids(wallRects(p, wallPieces(p.rooms)), p.wallHeight) // 벽 (문 자리 빼고)
+    const solids = [...walls, ...solidsOf(p, ids)] // 벽 + 무리 밖의 가구들
     for (const f of p.furniture) {
       const item = ids.includes(f.id) ? resolveItem(f) : undefined
       if (!item) continue
       const placed = placeInPlan({ ...f, x: f.x + dx, y: f.y + dy }, item, p.rooms)
       ex = limit(ex, placed.x - f.x)
       ey = limit(ey, placed.y - f.y)
-      if (item.onTop) continue // 책상 위 물건은 가구 위로 올라앉으므로 막지 않는다
       const lo = bottomOf(item, p.wallHeight)
-      const lm = limitMove(item, rectOf(f, item), lo, lo + item.height, ex, ey, solids) // 다른 가구를 통과하지 못하게 (의자는 책상 밑으로 들어간다)
+      // 벽과 다른 가구를 통과하지 못하게 (의자는 책상 밑으로, 책상 위 물건은 벽에만 막힌다)
+      const lm = limitMove(item, rectOf(f, item), lo, lo + item.height, ex, ey, item.onTop ? walls : solids)
       ex = limit(ex, lm.dx)
       ey = limit(ey, lm.dy)
     }

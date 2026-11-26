@@ -38,7 +38,8 @@ function wallWithoutDoors(piece: WallPiece, doors: [number, number][]): Rect[] {
   return segs.map(([s, e]) => (piece.horizontal ? { x: s, y: rect.y, w: e - s, d: rect.d } : { x: rect.x, y: s, w: rect.w, d: e - s }))
 }
 
-export function buildObstacles(project: Project, pieces: WallPiece[]): Obstacles {
+/** 벽들 (문 자리는 뚫어서). 걷는 사람과 끌어서 옮기는 가구가 부딪히는 벽 */
+export function wallRects(project: Project, pieces: WallPiece[]): Rect[] {
   // 문 자리: 어느 벽 조각의 어느 구간이 뚫렸는지
   const doorsByPiece = new Map<WallPiece, [number, number][]>()
   for (const item of project.wallItems) {
@@ -50,7 +51,11 @@ export function buildObstacles(project: Project, pieces: WallPiece[]): Obstacles
     if (!piece) continue
     doorsByPiece.set(piece, [...(doorsByPiece.get(piece) ?? []), [span.a, span.b]])
   }
-  const walls = pieces.flatMap((p) => wallWithoutDoors(p, doorsByPiece.get(p) ?? []))
+  return pieces.flatMap((p) => wallWithoutDoors(p, doorsByPiece.get(p) ?? []))
+}
+
+export function buildObstacles(project: Project, pieces: WallPiece[]): Obstacles {
+  const walls = wallRects(project, pieces)
 
   // 가구: 러그·천장등·멀티탭처럼 밟고 지나갈 수 있는 것은 빼고, 바닥에서 차지하는 자리
   const furniture: Rect[] = []

@@ -8,7 +8,7 @@ import { footprint, type Rect } from './plan'
 export const TOUCH = 30
 
 /** 부딪히는 가구 하나: 바닥 자리 + 높이 범위 */
-export type Solid = { id: string; item: FurnitureLibraryItem; rect: Rect; lo: number; hi: number }
+export type Solid = { id: string; item?: FurnitureLibraryItem; rect: Rect; lo: number; hi: number } // item이 없으면 벽
 
 /** 책상·식탁 밑으로 밀어 넣는 앉는 가구 (의자·스툴·식탁 벤치) */
 const SEAT_SHAPES = ['chair', 'officeChair', 'gamingChair', 'stool']
@@ -32,6 +32,10 @@ export function rectOf(f: FurnitureInstance, item: FurnitureLibraryItem): Rect {
   return { x: f.x - w / 2, y: f.y - d / 2, w, d }
 }
 
+/** 벽: 바닥부터 천장까지 막는다 (문 자리는 wallRects에서 이미 뚫려 있다) */
+export const wallSolids = (walls: Rect[], wallHeight: number): Solid[] =>
+  walls.map((rect, i) => ({ id: `wall-${i}`, rect, lo: 0, hi: wallHeight }))
+
 /** 부딪힐 수 있는 가구들 (exclude에 든 것은 빼고) */
 export function solidsOf(project: Project, exclude: string[]): Solid[] {
   return project.furniture.flatMap((f) => {
@@ -51,7 +55,7 @@ export const heightsOverlap = (aLo: number, aHi: number, bLo: number, bHi: numbe
  */
 export function limitMove(mover: FurnitureLibraryItem, box: Rect, lo: number, hi: number, dx: number, dy: number, solids: Solid[]) {
   const b = { ...box }
-  const blockers = solids.filter((o) => heightsOverlap(lo, hi, o.lo, o.hi) && !canOverlap(mover, o.item))
+  const blockers = solids.filter((o) => heightsOverlap(lo, hi, o.lo, o.hi) && !(o.item && canOverlap(mover, o.item)))
   const over = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0) > 1
   // 가로로 움직이기
   for (const { rect: o } of blockers) {
