@@ -7,6 +7,7 @@ import { bottomOf } from '../library'
 import { buildParts, toneColor } from '../models'
 import { mm, toMm } from '../units'
 import { ctrlHeld, isAddClick } from '../keys'
+import { isRugArt, rugMesh } from '../rugs'
 
 type Props = {
   instance: FurnitureInstance
@@ -30,10 +31,13 @@ export default function FurnitureMesh({ instance, item, selected, multi = false,
   // useRef: 화면을 다시 그리지 않아도 되는 값 보관 (드래그 상태)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
 
+  const art = isRugArt(item.art) ? item.art : undefined
   const parts = useMemo(
-    () => buildParts(item.shape, item.width, item.depth, item.height),
-    [item.shape, item.width, item.depth, item.height],
+    () => (art ? [] : buildParts(item.shape, item.width, item.depth, item.height)),
+    [art, item.shape, item.width, item.depth, item.height],
   )
+  // 그림 러그: 무늬를 입힌 판 하나
+  const rug = useMemo(() => (art ? rugMesh(art, mm(item.width), mm(item.depth), mm(item.height)) : null), [art, item.width, item.depth, item.height])
   // 테두리: 상자의 모서리 12개 (굵기를 정할 수 있는 선으로 그린다)
   const outline = useMemo(() => {
     const [w, h, d] = [mm(item.width) / 2, mm(item.height), mm(item.depth) / 2]
@@ -124,6 +128,7 @@ export default function FurnitureMesh({ instance, item, selected, multi = false,
         setHover(false)
       }}
     >
+      {rug && <primitive object={rug} />}
       {parts.map((p, i) => (
         <mesh
           key={i}

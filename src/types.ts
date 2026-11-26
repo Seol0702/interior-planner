@@ -163,6 +163,7 @@ export type FurnitureLibraryItem = {
   base?: number // 바닥에서 띄운 높이 (mm). 책상 위 물건·벽걸이 거울 등
   onTop?: boolean // 책상·탁자 위에 두는 물건: 옮기면 밑에 있는 가구 윗면에 저절로 올라앉는다
   light?: boolean // 빛을 내는 조명인지
+  art?: string // 그림이 들어간 러그의 무늬 이름 (rugs.ts)
 }
 
 /** 방에 실제로 배치된 가구 하나 */

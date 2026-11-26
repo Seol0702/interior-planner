@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import type { FurnitureLibraryItem } from './types'
 import { buildParts, toneColor } from './models'
+import { isRugArt, rugMesh } from './rugs'
 
 let cache: Record<string, string> | null = null
 
@@ -33,7 +34,10 @@ export function furnitureThumbnails(items: FurnitureLibraryItem[], size = 192): 
   for (const item of items) {
     const group = new THREE.Group()
     const disposables: { dispose: () => void }[] = []
-    for (const p of buildParts(item.shape, item.width, item.depth, item.height)) {
+    // 그림 러그는 무늬 판 하나 (판·무늬는 방에서도 다시 쓰므로 버리지 않는다)
+    if (isRugArt(item.art)) group.add(rugMesh(item.art, item.width / 1000, item.depth / 1000, item.height / 1000))
+    const parts = isRugArt(item.art) ? [] : buildParts(item.shape, item.width, item.depth, item.height)
+    for (const p of parts) {
       const geometry =
         p.kind === 'box'
           ? new THREE.BoxGeometry(p.w / 1000, p.h / 1000, p.d / 1000)

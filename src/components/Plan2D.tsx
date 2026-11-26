@@ -6,6 +6,7 @@ import type { SunPatch } from '../sun'
 import type { Visible } from './Scene3D'
 import { WALL_THICKNESS, bounds, findPiece, footprint, wallItemSpan, type WallPiece } from '../plan'
 import { resolveItem } from '../library'
+import { RUG_ARTS, isRugArt, rugDataUrl } from '../rugs'
 import { fmtM, toPyeong } from '../units'
 import { ctrlHeld, isAddClick } from '../keys'
 import { alignAngle, distance, fmtLength, lengthParts, lockAxis, snapPlan, snapTargets, type MeasureState, type P3 } from '../measure'
@@ -249,14 +250,19 @@ export default function Plan2D(props: Props) {
             onPointerMove={(e) => setHoverFurniture(ctrlHeld(e) ? f.id : null)}
             onPointerLeave={() => setHoverFurniture((h) => (h === f.id ? null : h))}
           >
+            {/* 그림 러그: 무늬 그림을 깔고, 그 위에 테두리만 그린다 */}
+            {isRugArt(item.art) && (
+              <image href={rugDataUrl(item.art)} x={-item.width / 2} y={-item.depth / 2} width={item.width} height={item.depth} preserveAspectRatio="none" />
+            )}
             <rect
               x={-item.width / 2}
               y={-item.depth / 2}
               width={item.width}
               height={item.depth}
-              rx={ROUND.includes(item.shape) || (item.shape === 'rug' && item.width === item.depth) ? item.width / 2 : 20}
+              ry={isRugArt(item.art) && RUG_ARTS[item.art].outline === 'oval' ? item.depth / 2 : undefined}
+              rx={isRugArt(item.art) && RUG_ARTS[item.art].outline === 'oval' ? item.width / 2 : ROUND.includes(item.shape) || (item.shape === 'rug' && !item.art && item.width === item.depth) ? item.width / 2 : 20}
               // 유리 상판 책상은 위에서 보면 유리(포인트 색)가 보인다
-              fill={item.shape === 'panelDesk' ? (f.accent ?? item.accent) : (f.color ?? item.color)}
+              fill={isRugArt(item.art) ? 'none' : item.shape === 'panelDesk' ? (f.accent ?? item.accent) : (f.color ?? item.color)}
               fillOpacity={item.mount === 'ceiling' ? 0.45 : item.shape === 'panelDesk' ? 0.6 : 1}
               // 고른 것은 파란 테두리 (여러 개 골랐을 때는 더 두껍게), Ctrl을 누르고 올리면 연한 파랑으로 미리 보기
               stroke={selected ? '#2563eb' : hoverFurniture === f.id ? '#60a5fa' : '#52525b'}

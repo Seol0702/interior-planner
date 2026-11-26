@@ -258,6 +258,18 @@ export const LIBRARY: FurnitureLibraryItem[] = [
   item('curtain-gray-closed', '그레이 암막 커튼 (닫힘)', '커튼', 'curtainClosed', 2000, 120, 2300, '#9c9993', '#9c9993'),
   item('curtain-sheer', '쉬폰 속커튼 (비치는 커튼)', '커튼', 'curtainSheer', 2000, 100, 2300, '#e9e6df', '#f6f4ee'),
 
+  // ── 러그·매트: 그림이 들어간 터프팅 러그 (발매트 크기. 크기는 고른 뒤 바꿀 수 있어요) ──
+  item('rug-art-inblue', '터프팅 러그 (인블루)', '러그·매트', 'rug', 800, 500, 15, '#8db1d8', '#5a3826', { art: 'inBlue' }),
+  item('rug-art-deepcarrot', '터프팅 러그 (딥캐롯)', '러그·매트', 'rug', 800, 500, 15, '#d8743a', '#1d3a72', { art: 'deepCarrot' }),
+  item('rug-art-greentea', '터프팅 러그 (그린티)', '러그·매트', 'rug', 800, 500, 15, '#b4d39e', '#5b2a22', { art: 'greenTea' }),
+  item('rug-art-stellablue', '터프팅 러그 (스텔라블루)', '러그·매트', 'rug', 800, 500, 15, '#f4efe3', '#79b2e6', { art: 'stellaBlue' }),
+  item('rug-art-deargreen', '터프팅 러그 (디어그린)', '러그·매트', 'rug', 800, 500, 15, '#f4efe3', '#2f8657', { art: 'dearGreen' }),
+  item('rug-art-playgreen', '터프팅 러그 (플레이그린)', '러그·매트', 'rug', 800, 500, 15, '#2b8a4b', '#f6f3ea', { art: 'playGreen' }),
+  item('rug-art-bunnyblack', '터프팅 러그 (버니블랙)', '러그·매트', 'rug', 800, 500, 15, '#141a29', '#f7f4ec', { art: 'bunnyBlack' }),
+  item('rug-art-vintageblue', '터프팅 러그 (빈티지블루·타원)', '러그·매트', 'rug', 800, 520, 15, '#203d7c', '#f2e39a', { art: 'vintageBlue' }),
+  item('rug-art-berryred', '터프팅 러그 (베리레드)', '러그·매트', 'rug', 800, 500, 15, '#c51f2e', '#f4efe3', { art: 'berryRed' }),
+  item('rug-art-orbblack', '터프팅 러그 (오브블랙)', '러그·매트', 'rug', 800, 520, 15, '#161616', '#f4efe3', { art: 'orbBlack' }),
+
   // ── 가벽·파티션 (천장까지 버티는 형태: 높이를 천장 높이에 맞춰 쓰세요) ──
   item('partition-wall-plain', '가벽 파티션 (무타공)', '가벽·파티션', 'tensionPanel', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
   item('partition-wall-holes', '가벽 파티션 (타공)', '가벽·파티션', 'tensionPanelHoles', 487, 45, 2380, '#f5f4f0', '#e4e2dc'),
